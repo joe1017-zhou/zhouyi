@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>周易人格测试 - 发现你的六十四卦人格原型</title>
+<meta name="description" content="基于周易六十四卦的深度人格测试，通过24道题发现你的卦象人格，获取事业、感情、运势详细解读">
+<meta property="og:title" content="周易人格测试 - 发现你的六十四卦人格原型">
+<meta property="og:description" content="基于周易六十四卦的深度人格测试。测测你的卦象人格是什么？">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://placeholder.pics/svg/1200x630/0A0A0F/C9A84C/☯%20周易问卦%20-%20发现你的本命卦象">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body>
+<button class="sound-toggle" id="sound-btn" onclick="toggleSound()" title="音效">🔇</button>
+<div class="app-container" id="app">
+  <!-- 顶部标识 -->
+  <div class="top-bar">
+    <div class="logo-icon">☯</div>
+    <span class="brand">周易人格</span>
+  </div>
+
+  <!-- 欢迎页 -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome">
+      <div class="bagua">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="56" fill="none" stroke="#c9a84c" stroke-width="2"/>
+          <circle cx="60" cy="60" r="28" fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+          <line x1="60" y1="4" x2="60" y2="116" stroke="#c9a84c" stroke-width="1" opacity="0.3"/>
+          <line x1="4" y1="60" x2="116" y2="60" stroke="#c9a84c" stroke-width="1" opacity="0.3"/>
+          <circle cx="60" cy="60" r="6" fill="#c9a84c"/>
+          <circle cx="60" cy="60" r="12" fill="#c9a84c" opacity="0.3"/>
+        </svg>
+      </div>
+      <h1>周易问卦</h1>
+      <p class="subtitle">六十四卦 · 见天地 · 见自己</p>
+      <p class="desc">以《易经》六爻为纲，融五行生克之理。四十八道问卦题，每一问皆引周易哲学，探你的先天禀赋、思维通达、处世之道，揭示专属于你的本命卦象。</p>
+      <div class="features">
+        <div class="feature-item">
+          <span class="icon">☯</span>
+          <span class="label">六爻问卦</span>
+        </div>
+        <div class="feature-item">
+          <span class="icon">📜</span>
+          <span class="label">本命卦象</span>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🔮</span>
+          <span class="label">五行推演</span>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;" id="social-proof"><span style="color:var(--gold);font-weight:700;font-size:18px;" id="total-count">12,847</span><span style="color:var(--text-muted);font-size:13px;"> 人已找到本命卦象</span></div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="startQuiz()">
+        开始问卦 ☯
+      </button>
+      <p style="color:var(--text-muted);font-size:12px;margin-top:12px;">约需5分钟 · 四十八道问卦题</p>
+    </div>
+
+    <div class="app-footer">
+      <p>基于《周易》六十四卦体系 · 仅供文化娱乐参考</p>
+      <p style="margin-top:4px;">© 2026 周易人格测试</p>
+    </div>
+  </div>
+
+  <!-- 问卷页 -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="quiz-progress-text">
+        <span id="progress-label">第 1 / 24 题</span>
+        <span id="dimension-label"></span>
+      </div>
+    </div>
+    <div class="quiz-dimension-tag" id="dimension-tag"></div>
+    <div id="question-container"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevQuestion()" style="visibility:hidden;">← 上一题</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" disabled>下一题 →</button>
+    </div>
+  </div>
+
+  <!-- 计算中 -->
+  <div class="screen" id="screen-calc">
+    <div class="calculating">
+      <div class="hex-spin"></div>
+      <p class="calc-text">演算命卦中……</p>
+      <p style="color:var(--text-muted);font-size:13px;margin-top:8px;">天地定位，山泽通气，雷风相薄，水火不相射</p>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="screen" id="screen-result">
+    <nav class="result-nav" id="result-nav" style="display:none;"></nav>
+    <div id="result-content"></div>
+  </div>
+</div>
+
+<!-- 支付弹窗 -->
+<div class="modal-overlay" id="payment-modal" style="display:none;">
+  <div class="modal">
+    <h3>🔓 解锁完整解读</h3>
+    <div class="pay-tabs">
+      <button class="pay-tab active" id="tab-pay" onclick="switchPayTab('pay')">💰 扫码支付</button>
+      <button class="pay-tab" id="tab-code" onclick="switchPayTab('code')">🔑 解锁码</button>
+    </div>
+    
+    <div id="pay-panel">
+      <div class="qr-placeholder" id="qr-area" style="min-height:200px;display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--text-muted);">加载中…</span>
+      </div>
+      <div class="price" style="margin:12px 0 4px;"><small>¥</small>29.9</div>
+      <div class="price-note">一次解锁 · 永久有效 · 微信/支付宝</div>
+    </div>
+    
+    <div id="code-panel" style="display:none;">
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:12px;">输入6位解锁码</p>
+      <input type="text" class="input-code" id="unlock-code" placeholder="输入6位解锁码" maxlength="6" autocomplete="off">
+      <button class="btn btn-primary btn-block" onclick="verifyCode()" style="margin-top:8px;">验证解锁</button>
+    </div>
+    
+    <p style="color:var(--text-muted);font-size:10px;margin-top:8px;">支付遇到问题？联系客服获取帮助</p>
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+  </div>
+</div>
+
+<!-- 恭喜解锁弹窗 -->
+<div class="congrats-overlay" id="congrats-overlay" style="display:none;"></div>
+
+<!-- Toast -->
+<div id="toast" style="display:none;"></div>
+
+<!-- 管理面板 -->
+<button class="admin-toggle" id="admin-btn" onclick="toggleAdmin()" title="管理">⚙</button>
+<div class="admin-panel" id="admin-panel">
+  <h4>📊 数据统计</h4>
+  <div class="stat"><span>总测试次数</span><span id="stat-total">0</span></div>
+  <div class="stat"><span>付费用户</span><span id="stat-premium">0</span></div>
+  <div class="stat"><span>转化率</span><span id="stat-rate">0%</span></div>
+  <div style="margin-top:12px;">
+    <p style="color:var(--text-muted);font-size:11px;margin-bottom:8px;">生成解锁码（调试用）</p>
+    <button class="btn btn-outline btn-block" onclick="generateCode()" style="font-size:12px;padding:8px;">生成新解锁码</button>
+    <p id="generated-code" style="color:var(--gold);font-size:14px;margin-top:8px;letter-spacing:2px;"></p>
+  </div>
+</div>
+
+<script src="js/data/questions.js"></script>
+<script src="js/data/hexagrams.js"></script>
+<script src="js/payment.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
